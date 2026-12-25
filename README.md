@@ -9,13 +9,35 @@ This Terraform provide default values to configure Google Project to trust **tok
 
 ```tf
 module "workload-identity-github" {
-  source = "git::https://github.com/aeg-iac/terraform-google-github-workload-identity.git?ref=v1.0.0"
+  source = "git::https://github.com/aeg-iac/terraform-google-github-workload-identity.git?ref=v1.1.0"
 
-  github-orgs = ["my-org"]
+  github_orgs = ["my-org"]
 }
 ```
 
-Variable `github-orgs` contains a list of GitHub organization that allow to use workload identity.
+Variable `github_orgs` contains a list of GitHub organization that allow to use workload identity.
+
+### GitHub Enterprise Server
+
+Use variable `ghe` to also trust one or more GitHub Enterprise Server instances. Each map key becomes a workload identity provider id.
+
+```tf
+module "workload-identity-github" {
+  source = "git::https://github.com/aeg-iac/terraform-google-github-workload-identity.git?ref=v1.1.0"
+
+  github_orgs = ["my-org"]  # optional, github.com
+
+  ghe = {
+    ghes = {
+      issuerUri = "https://ghe.example.com/_services/token"
+      orgs      = ["my-org"]
+      # keys    = [...]  # optional JWKS keys, fetched from <issuerUri>/.well-known/jwks when omitted
+    }
+  }
+}
+```
+
+The module needs the `hashicorp/http` provider to fetch the JWKS. Google doesn't accept `x5c`/`x5t` in the JWKS, so they are removed automatically. Example tokens are in [docs](docs).
 
 
 ## How to allow GitHub action authenticate as a Google Serivce Account
@@ -96,6 +118,12 @@ jobs:
 * **workload_identity_provider**: workload provider, syntax: `projects/{gcp-project-number}/locations/global/workloadIdentityPools/${var.workload-identity-pool-id}/providers/${var.workload-provider-id}`
 
 ## Release
+
+### v1.1.0
+
+* Add variable `ghe` to support GitHub Enterprise Server workload identity providers (JWKS fetched from the issuer, or supplied via `keys`)
+* Add `hashicorp/http` provider requirement
+* `github_orgs` now defaults to `[]`
 
 ### v1.0.0
 
