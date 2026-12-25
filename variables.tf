@@ -10,7 +10,19 @@ variable "workload_identity_pool_display_name" {
 }
 
 variable "github_orgs" {
-  type = list(string)
+  type        = list(string)
+  description = "GitHub.com organizations allowed to use workload identity. Empty list disables the github.com provider."
+  default     = []
+}
+
+variable "ghe" {
+  type = map(object({
+    issuerUri = string
+    orgs      = list(string)
+    keys      = optional(list(any), null)
+  }))
+  description = "GitHub Enterprise Server providers, keyed by provider id. keys: optional JWKS keys; fetched from <issuerUri>/.well-known/jwks when null."
+  default     = {}
 }
 
 variable "attribute_mapping" {
